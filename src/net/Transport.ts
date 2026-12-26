@@ -1,3 +1,4 @@
+import type { Side } from "../config";
 import type { PaintMessage } from "../state/types";
 
 /**
@@ -9,9 +10,9 @@ import type { PaintMessage } from "../state/types";
  * to the server and returns as a broadcast — and nothing in paint/, world/ or
  * state/ has to change.
  */
-export interface Transport {
-  send(message: PaintMessage): void;
-  onMessage(handler: (message: PaintMessage) => void): void;
+export interface Transport<S extends string = Side> {
+  send(message: PaintMessage<S>): void;
+  onMessage(handler: (message: PaintMessage<S>) => void): void;
   connect(): Promise<void>;
   disconnect(): void;
 }

@@ -34,6 +34,9 @@ interface ImportMetaEnv {
   /** Where "send your image" goes, one per language. */
   readonly VITE_FORM_SUBMIT_PT?: string;
   readonly VITE_FORM_SUBMIT_EN?: string;
+
+  /** Google Maps JavaScript API key for the local Street View prototype. */
+  readonly VITE_GOOGLE_MAPS_KEY?: string;
 }
 
 interface ImportMeta {
