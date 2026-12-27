@@ -1,5 +1,5 @@
 import type { MapDefinition } from "./types";
-import { CONCRETE_031, roadFor } from "./surfaces";
+import { BECO_DO_BATMAN, CONCRETE_031, roadFor } from "./surfaces";
 import { MIDNIGHT } from "./skies";
 
 const WIDTH = 6;
@@ -22,7 +22,7 @@ export const ALLEY: MapDefinition = {
   pixelsPerMeter: 192, // 768 x 576 a panel, about 7 MB of VRAM in total
 
   walls: [
-    { id: "left", side: "left", surface: CONCRETE_031 },
+    { id: "left", side: "left", surface: BECO_DO_BATMAN },
     { id: "right", side: "right", surface: CONCRETE_031 },
   ],
 

@@ -16,16 +16,24 @@ import type { Locale } from "../i18n/strings";
  */
 export type WallSurface = {
   albedo: HTMLImageElement | null;
+  /** Baked relief occlusion, multiplied into the base coat. Null on photographic sets. */
+  ao: HTMLImageElement | null;
   normal: THREE.Texture | null;
   roughness: THREE.Texture | null;
+  /** Height map for geometric vertex displacement. Null on flat photographic sets. */
+  height: THREE.Texture | null;
+  relief: SurfaceSpec["relief"] | null;
   /** Carried through from the spec, since it is per side. */
   tileMeters: number;
 };
 
 export const BARE_WALL: WallSurface = {
   albedo: null,
+  ao: null,
   normal: null,
   roughness: null,
+  height: null,
+  relief: null,
   tileMeters: 2,
 };
 
@@ -64,16 +72,21 @@ async function loadOne(
       return value;
     });
 
-  const [albedo, normal, roughness] = await Promise.all([
+  const [albedo, ao, normal, roughness, height] = await Promise.all([
     counted(loadImage(spec.albedo)),
+    spec.ao ? counted(loadImage(spec.ao)) : null,
     counted(loadImage(spec.normal)),
     counted(loadImage(spec.roughness)),
+    spec.relief ? counted(loadImage(spec.relief.map)) : null,
   ]);
 
   return {
     albedo,
+    ao,
     normal: asDataMap(normal),
     roughness: asDataMap(roughness),
+    height: asDataMap(height),
+    relief: spec.relief ?? null,
     tileMeters: spec.tileMeters,
   };
 }
@@ -82,11 +95,14 @@ async function loadOne(
  * How many files a map's walls will fetch.
  *
  * Deduplicated the same way the loader below is, so the progress bar counts
- * what actually goes over the wire rather than three per wall — every map so
- * far dresses both of its walls from one set.
+ * what actually goes over the wire rather than a fixed number per wall — a
+ * generated set adds optional files for its baked occlusion and height map.
  */
 export function countWallFiles(walls: readonly WallDefinition[]): number {
-  return new Set(walls.map((wall) => wall.surface)).size * 3;
+  return [...new Set(walls.map((wall) => wall.surface))].reduce(
+    (files, spec) => files + 3 + (spec.ao ? 1 : 0) + (spec.relief ? 1 : 0),
+    0,
+  );
 }
 
 /**
@@ -214,6 +230,7 @@ export function disposeWallSurfaces(surfaces: Map<SurfaceId, WallSurface>) {
   for (const surface of new Set(surfaces.values())) {
     surface.normal?.dispose();
     surface.roughness?.dispose();
+    surface.height?.dispose();
   }
 }
 

@@ -34,6 +34,53 @@ export const CONCRETE_031_FINE: SurfaceSpec = {
 };
 
 /**
+ * Three generated wall photographs, with relief estimated from them by
+ * Marigold. The maps dress one of them per wall between them, so every
+ * estimated set can be compared against the photographic concrete in play.
+ *
+ * No roughness file: an empty path loads as null, and the panel keeps its flat
+ * default.
+ */
+export const BECO_DO_BATMAN: SurfaceSpec = {
+  albedo: "/wall/sao-paulo-beco-do-batman/albedo.jpg",
+  normal: "/wall/sao-paulo-beco-do-batman/normal.jpg",
+  ao: "/wall/sao-paulo-beco-do-batman/ao.jpg",
+  relief: {
+    map: "/wall/sao-paulo-beco-do-batman/height.jpg",
+    depth: 0.02,
+    verticesPerMeter: 60,
+  },
+  roughness: "",
+  tileMeters: 3.0,
+};
+
+export const SODERMALM_BRICK: SurfaceSpec = {
+  albedo: "/wall/stockholm-sodermalm/albedo.jpg",
+  normal: "/wall/stockholm-sodermalm/normal.jpg",
+  ao: "/wall/stockholm-sodermalm/ao.jpg",
+  relief: {
+    map: "/wall/stockholm-sodermalm/height.jpg",
+    depth: 0.012,
+    verticesPerMeter: 80,
+  },
+  roughness: "",
+  tileMeters: 1.6,
+};
+
+export const OTAVIO_ROCHA_DECO: SurfaceSpec = {
+  albedo: "/wall/porto-alegre-viaduto-otavio-rocha/albedo.jpg",
+  normal: "/wall/porto-alegre-viaduto-otavio-rocha/normal.jpg",
+  ao: "/wall/porto-alegre-viaduto-otavio-rocha/ao.jpg",
+  relief: {
+    map: "/wall/porto-alegre-viaduto-otavio-rocha/height.jpg",
+    depth: 0.045,
+    verticesPerMeter: 50,
+  },
+  roughness: "",
+  tileMeters: 3.0,
+};
+
+/**
  * Asphalt.
  *
  * `tileMeters` is deliberately left out — the road wants exactly one tile
