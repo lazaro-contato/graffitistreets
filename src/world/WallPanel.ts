@@ -49,11 +49,24 @@ export class WallPanel {
     this.texture.colorSpace = THREE.SRGBColorSpace;
     this.texture.anisotropy = 4;
 
-    const geometry = new THREE.PlaneGeometry(def.panelWidth, def.wallHeight);
+    const displacementMap = this.tileMap(surface.height);
+    const relief = displacementMap ? surface.relief : null;
+    const depth = relief?.depth ?? 0;
+    const density = relief?.verticesPerMeter ?? 0;
+    const geometry = new THREE.PlaneGeometry(
+      def.panelWidth,
+      def.wallHeight,
+      Math.max(1, Math.round(def.panelWidth * density)),
+      Math.max(1, Math.round(def.wallHeight * density)),
+    );
     const material = new THREE.MeshStandardMaterial({
       map: this.texture,
       normalMap: this.tileMap(surface.normal),
       roughnessMap: this.tileMap(surface.roughness),
+      displacementMap,
+      displacementScale: depth,
+      displacementBias: -Math.min(depth / 2, SURFACE.RELIEF_MAX_SINK),
+      normalScale: new THREE.Vector2(SURFACE.NORMAL_SCALE, SURFACE.NORMAL_SCALE),
       roughness: 0.95,
       metalness: 0.0,
     });
@@ -61,6 +74,7 @@ export class WallPanel {
     this.mesh = new THREE.Mesh(geometry, material);
     this.mesh.receiveShadow = true;
     this.mesh.userData.panelId = id;
+    if (relief) this.aimAtFlatPlane(def.panelWidth, def.wallHeight);
 
     const left = wall.side === "left";
     const x = left ? -metrics.wallX : metrics.wallX;
@@ -76,6 +90,26 @@ export class WallPanel {
 
     this.mesh.position.set(x, def.wallHeight / 2, z);
     this.mesh.rotation.y = left ? Math.PI / 2 : -Math.PI / 2;
+  }
+
+  /**
+   * Makes the crosshair test two triangles instead of the whole relief mesh.
+   *
+   * Displacement happens on the GPU, so the CPU copy is flat anyway: walking
+   * its hundreds of thousands of triangles would find the same point, slowly.
+   */
+  private aimAtFlatPlane(width: number, height: number) {
+    const mesh = this.mesh;
+    const flat = new THREE.Mesh(
+      new THREE.PlaneGeometry(width, height),
+      mesh.material,
+    );
+    mesh.raycast = (raycaster, hits) => {
+      const first = hits.length;
+      flat.matrixWorld.copy(mesh.matrixWorld);
+      flat.raycast(raycaster, hits);
+      for (let i = first; i < hits.length; i++) hits[i].object = mesh;
+    };
   }
 
   /**
@@ -99,7 +133,13 @@ export class WallPanel {
     const { panelWidth, wallHeight } = this.metrics.def;
     const texture = source.clone();
     texture.repeat.set(panelWidth / tileWidth, wallHeight / tileHeight);
-    texture.offset.set((this.index * panelWidth) / tileWidth, 0);
+    // The canvas tiles its photo down from the top and UVs run up from the
+    // bottom. Anchoring V to the top keeps relief and photo in step on a wall
+    // that is not a whole number of tiles high.
+    texture.offset.set(
+      (this.index * panelWidth) / tileWidth,
+      -wallHeight / tileHeight,
+    );
     texture.needsUpdate = true;
     return texture;
   }
@@ -124,6 +164,27 @@ export class WallPanel {
     pattern.setTransform(new DOMMatrix().translate(shift, 0).scale(scale, scale));
     ctx.fillStyle = pattern;
     ctx.fillRect(0, 0, panelTextureWidth, panelTextureHeight);
+
+    // The relief, baked in. The normal map only shades while a lamp happens
+    // to rake across it; multiplying the occlusion derived from that same
+    // relief into the base coat keeps joints and grooves dark in the canvas
+    // itself, under however the light falls. Paint drawn afterwards covers
+    // it like paint over real mortar.
+    if (this.surface.ao) {
+      const occlusion = ctx.createPattern(this.surface.ao, "repeat");
+      if (occlusion) {
+        const aoScale =
+          (this.surface.tileMeters * def.pixelsPerMeter) / this.surface.ao.width;
+        occlusion.setTransform(
+          new DOMMatrix().translate(shift, 0).scale(aoScale, aoScale),
+        );
+        ctx.save();
+        ctx.globalCompositeOperation = "multiply";
+        ctx.fillStyle = occlusion;
+        ctx.fillRect(0, 0, panelTextureWidth, panelTextureHeight);
+        ctx.restore();
+      }
+    }
     return true;
   }
 
@@ -192,6 +253,7 @@ export class WallPanel {
     const material = this.mesh.material as THREE.MeshStandardMaterial;
     material.normalMap?.dispose();
     material.roughnessMap?.dispose();
+    material.displacementMap?.dispose();
     material.dispose();
     this.mesh.geometry.dispose();
   }

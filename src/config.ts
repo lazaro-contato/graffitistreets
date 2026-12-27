@@ -72,6 +72,19 @@ export const TEXTURE = {
 export const SURFACE = {
   /** Damp patches kept over the photo, so panels do not read as clones. */
   GRUNGE_ALPHA: 0.04,
+  /**
+   * How hard a wall's normal map pushes. 1 is the height encoded in the file;
+   * the photographic sets were authored for it, but the relief estimated from
+   * a photo reads muted in the street because the photo already carries its
+   * own baked shading, so estimated sets need more than 1 to register at all.
+   */
+  NORMAL_SCALE: 2,
+  /**
+   * How far a displaced wall may sink behind its own plane, in metres. The
+   * building mass stands 2 cm back, and relief deeper than that lets it show
+   * through as black holes. The rest of the depth stands proud instead.
+   */
+  RELIEF_MAX_SINK: 0.015,
 } as const;
 
 /**

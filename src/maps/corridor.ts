@@ -1,5 +1,5 @@
 import type { MapDefinition } from "./types";
-import { CONCRETE_031_FINE, roadFor } from "./surfaces";
+import { CONCRETE_031_FINE, SODERMALM_BRICK, roadFor } from "./surfaces";
 import { MIDNIGHT_CLOSE } from "./skies";
 
 const WIDTH = 3.6;
@@ -13,8 +13,10 @@ const WIDTH = 3.6;
  * There is nowhere to back off to. The cone stays tight, the paint bites hard,
  * and covering any area means walking it rather than opening up the spray.
  *
- * The dressing is tiled at half scale for the same reason: a 2.4 m concrete
- * plate seen from 40 cm is a featureless grey field.
+ * The concrete dressing is tiled at half scale for the same reason: a 2.4 m
+ * concrete plate seen from 40 cm is a featureless grey field. The other side
+ * is brick at true size instead — estimated relief judged from arm's length,
+ * which is where the corridor keeps you.
  */
 export const CORRIDOR: MapDefinition = {
   id: "corridor",
@@ -27,7 +29,7 @@ export const CORRIDOR: MapDefinition = {
 
   walls: [
     { id: "left", side: "left", surface: CONCRETE_031_FINE },
-    { id: "right", side: "right", surface: CONCRETE_031_FINE },
+    { id: "right", side: "right", surface: SODERMALM_BRICK },
   ],
 
   road: roadFor(WIDTH),

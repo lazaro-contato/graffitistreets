@@ -1,5 +1,5 @@
 import type { MapDefinition } from "./types";
-import { CONCRETE_031, roadFor } from "./surfaces";
+import { OTAVIO_ROCHA_DECO, SODERMALM_BRICK, roadFor } from "./surfaces";
 import { MIDNIGHT_OPEN } from "./skies";
 
 const WIDTH = 9;
@@ -26,8 +26,8 @@ export const AVENUE: MapDefinition = {
   pixelsPerMeter: 160, // 640 x 640 a panel
 
   walls: [
-    { id: "left", side: "left", surface: CONCRETE_031 },
-    { id: "right", side: "right", surface: CONCRETE_031 },
+    { id: "left", side: "left", surface: SODERMALM_BRICK },
+    { id: "right", side: "right", surface: OTAVIO_ROCHA_DECO },
   ],
 
   road: roadFor(WIDTH),

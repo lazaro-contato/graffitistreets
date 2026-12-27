@@ -36,6 +36,24 @@ export type SurfaceSpec = {
    * line on the centre of the alley instead of under a kerb.
    */
   offsetU?: number;
+  /**
+   * Occlusion baked from the estimated relief, as a greyscale multiplier
+   * (white is neutral). Multiplied into the panel canvas under the base coat,
+   * so recesses — mortar joints, grooves — stay dark however the lamps fall,
+   * which a normal map alone cannot promise on a flat mesh. Optional: a set
+   * only has one when it was generated rather than photographed.
+   */
+  ao?: string;
+  /**
+   * Real geometry: a height map (white is proud, black is recessed) that
+   * displaces a subdivided panel. Per surface, because a mortar joint and a
+   * concrete flute differ in depth and in how fine a mesh it takes to show them.
+   */
+  relief?: {
+    map: string;
+    depth: number; // metres from the deepest point to the proudest
+    verticesPerMeter: number;
+  };
 };
 
 /**
