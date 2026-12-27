@@ -1,9 +1,10 @@
+import type { Side } from "../config";
 import type { Transport } from "./Transport";
 import type { PaintMessage } from "../state/types";
 
 /** Single player transport: echoes every message back with no round trip. */
-export class LocalTransport implements Transport {
-  private handlers: ((message: PaintMessage) => void)[] = [];
+export class LocalTransport<S extends string = Side> implements Transport<S> {
+  private handlers: ((message: PaintMessage<S>) => void)[] = [];
 
   async connect() {}
 
@@ -11,11 +12,11 @@ export class LocalTransport implements Transport {
     this.handlers.length = 0;
   }
 
-  send(message: PaintMessage) {
+  send(message: PaintMessage<S>) {
     for (const handler of this.handlers) handler(message);
   }
 
-  onMessage(handler: (message: PaintMessage) => void) {
+  onMessage(handler: (message: PaintMessage<S>) => void) {
     this.handlers.push(handler);
   }
 }

@@ -844,3 +844,84 @@ export const NEON = {
    */
   MAP_SCALE: 0.5,
 } as const;
+
+/**
+ * Local-only Street View prototype settings (Beco do Batman, São Paulo).
+ * Every tunable for /streetview/ lives here so nothing is hardcoded in systems.
+ */
+export const STREET_VIEW = {
+  ORIGIN: { lat: -23.5567, lng: -46.6866 },
+  /** How far from ORIGIN to look for the first panorama, in meters. */
+  SEARCH_RADIUS_M: 60,
+  DEFAULT_HEADING: 15,
+  DEFAULT_PITCH: 0,
+  /** Approximate Street View car camera height above the pavement, in meters. */
+  CAMERA_HEIGHT_M: 2.5,
+  /** Fallback height when an OSM building lacks height and building:levels. */
+  DEFAULT_BUILDING_HEIGHT_M: 6,
+  /** Meters per floor when estimating height from OSM building:levels. */
+  METERS_PER_LEVEL: 3.2,
+  /** Minimum facade edge length (m) worth creating a paintable surface for. */
+  MIN_FACADE_LENGTH_M: 1.5,
+  /**
+   * The action and visualization cube, in local meters around ORIGIN (+X is
+   * east, -Z is north). Nothing outside it is built, drawn or paintable, and
+   * facades are cut at MAX_Y so distant buildings do not tower over the alley.
+   */
+  BOUNDS: { MIN_X: -19, MAX_X: 19, MIN_Z: -16, MAX_Z: 22, MAX_Y: 6.5 },
+  /**
+   * The mural walls along the street, which OSM either lacks (it only has the
+   * buildings set back behind them) or places a little off. Traced from the
+   * opening panorama at CAMERA_HEIGHT_M, so changing that height moves them.
+   *
+   * Each runs right to left as seen from the street, which is what points the
+   * paintable face at the viewer. OSM edges behind them, seen from ORIGIN in
+   * the middle of the street, are not built. FROM and TO are [x, z] in local meters.
+   */
+  CUSTOM_WALLS: [
+    { ID: "west-fence", FROM: [-4.7, -2.9], TO: [-3.1, 8.25], HEIGHT: 2.86 },
+    { ID: "west-house", FROM: [-2.95, 8.1], TO: [-1.6, 13.6], HEIGHT: 6.5 },
+    { ID: "south-blue", FROM: [-1.55, 15.1], TO: [2.9, 17.7], HEIGHT: 6.2 },
+    { ID: "south-portrait", FROM: [2.95, 17.7], TO: [5, 19.2], HEIGHT: 1.78 },
+    { ID: "east-tall", FROM: [3.08, -3.9], TO: [2.85, -13.3], HEIGHT: 3.35 },
+    { ID: "east-low-north", FROM: [2.88, 3.5], TO: [3.08, -3.9], HEIGHT: 2.22 },
+    { ID: "east-low-south", FROM: [3.18, 12.4], TO: [2.88, 3.5], HEIGHT: 2.15 },
+  ],
+  /** OSM edges centered this close (m) to a custom wall are dropped as duplicates. */
+  CUSTOM_WALL_CLEARANCE_M: 2,
+  /** Max raycast distance (m) for painting; reaches the far walls in BOUNDS. */
+  MAX_PAINT_DISTANCE_M: 20,
+  /** Hide wireframes beyond this distance (m) from the current panorama. */
+  MAX_VISIBLE_DISTANCE_M: 22,
+  /** Texture density for Street View paint canvases, capped by MAX_CANVAS_PX. */
+  PIXELS_PER_METER: 96,
+  MAX_CANVAS_PX: 1024,
+  /** Largest ground tile side (m); tiles shrink to fill BOUNDS exactly. */
+  GROUND_TILE_SIZE_M: 12,
+  /** Fallback height for OSM barrier walls without a height tag, in meters. */
+  DEFAULT_WALL_HEIGHT_M: 3.2,
+  /** Google rescales zoom on resize, so it is pinned to keep the FOV known. */
+  ZOOM: 1,
+  /**
+   * Horizontal FOV (degrees) of the Street View image at ZOOM = 1, at any aspect.
+   * The vertical FOV Three.js needs is derived from it and the window aspect.
+   */
+  HORIZONTAL_FOV_DEG: 90,
+  /**
+   * Global correction on top of the geometry. Zero is a measured result, not a
+   * placeholder: OSM footprints and CUSTOM_WALLS already land on the opening
+   * panorama, and the FOV matches Google's at ZOOM.
+   * Per-panorama tweaks made with the arrow keys live in memory on top of these.
+   */
+  CALIBRATION: {
+    OFFSET_X_M: 0,
+    OFFSET_Z_M: 0,
+    YAW_DEG: 0,
+    FOV_SCALE: 1,
+  } as const,
+  /** Virtual spray distance (m) adjusted by mouse wheel in Street View mode. */
+  DEFAULT_VIRTUAL_DISTANCE_M: 0.9,
+  VIRTUAL_DISTANCE_STEP_M: 0.12,
+  /** Bottom margin (px) kept free of WebGL overlay so Google attribution stays visible. */
+  ATTRIBUTION_SAFE_BOTTOM_PX: 28,
+} as const;

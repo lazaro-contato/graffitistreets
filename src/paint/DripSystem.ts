@@ -1,12 +1,14 @@
 import { DRIP, WORLD, type Side } from "../config";
 import type { Transport } from "../net/Transport";
 
-type Drip = {
+type Drip<S extends string> = {
   strokeId: string;
-  side: Side;
+  side: S;
   color: string;
   u: number;
   v: number;
+  widthMeters: number;
+  heightMeters: number;
   speed: number;
   radius: number;
   startRadius: number;
@@ -25,11 +27,11 @@ type Drip = {
  * The client that over-sprayed owns the simulation; everybody else just
  * receives the resulting points.
  */
-export class DripSystem {
-  private active: Drip[] = [];
+export class DripSystem<S extends string = Side> {
+  private active: Drip<S>[] = [];
 
   constructor(
-    private transport: Transport,
+    private transport: Transport<S>,
     private authorId: string,
   ) {}
 
@@ -46,17 +48,21 @@ export class DripSystem {
    * it faster, and holding on loads it for longer.
    */
   spawn(
-    side: Side,
+    side: S,
     u: number,
     v: number,
     color: string,
     sprayRadius: number,
     soakSeconds: number,
+    dimensions: { width: number; height: number } = {
+      width: WORLD.STREET_LENGTH,
+      height: WORLD.WALL_HEIGHT,
+    },
   ) {
     if (this.active.length >= DRIP.MAX_ACTIVE) return;
 
     // Paint pools at the bottom of the sprayed patch, not at its centre.
-    const startV = v - (sprayRadius * DRIP.START_DROP) / WORLD.WALL_HEIGHT;
+    const startV = v - (sprayRadius * DRIP.START_DROP) / dimensions.height;
     // Spraying at the foot of the wall has nowhere left to run.
     if (startV <= 0) return;
 
@@ -71,12 +77,14 @@ export class DripSystem {
     );
     const jitter = 1 + (Math.random() * 2 - 1) * DRIP.LENGTH_JITTER;
 
-    const drip: Drip = {
+    const drip: Drip<S> = {
       strokeId: crypto.randomUUID(),
       side,
       color,
       u,
       v: startV,
+      widthMeters: dimensions.width,
+      heightMeters: dimensions.height,
       speed: DRIP.START_SPEED,
       radius,
       startRadius: radius,
@@ -99,9 +107,9 @@ export class DripSystem {
 
       drip.travelled += step;
       drip.sinceSegment += step;
-      drip.v -= step / WORLD.WALL_HEIGHT;
+      drip.v -= step / drip.heightMeters;
       drip.u +=
-        ((Math.random() * 2 - 1) * DRIP.WANDER * dt) / WORLD.STREET_LENGTH;
+        ((Math.random() * 2 - 1) * DRIP.WANDER * dt) / drip.widthMeters;
 
       const progress = Math.min(1, drip.travelled / drip.length);
       drip.radius = drip.startRadius * (1 - DRIP.NARROWING * progress);
@@ -125,7 +133,7 @@ export class DripSystem {
     }
   }
 
-  private append(drip: Drip, radius: number) {
+  private append(drip: Drip<S>, radius: number) {
     this.transport.send({
       kind: "stroke:append",
       strokeId: drip.strokeId,
